@@ -66,13 +66,11 @@ export function unsetConfigValueAtPath(root: PathNode, path: string[]): boolean 
   delete cursor[leafKey];
   // Keep config writes tidy: removing foo.bar should also remove foo when it became empty, while
   // preserving any parent that still carries sibling config.
-  for (let idx = stack.length - 1; idx >= 0; idx -= 1) {
-    const { node, key } = stack[idx];
-    const child = node[key];
+  const parent = stack[stack.length - 1];
+  if (parent) {
+    const child = parent.node[parent.key];
     if (isPlainObject(child) && Object.keys(child).length === 0) {
-      delete node[key];
-    } else {
-      break;
+      delete parent.node[parent.key];
     }
   }
   return true;

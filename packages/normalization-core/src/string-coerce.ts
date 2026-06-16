@@ -45,6 +45,9 @@ export function normalizeLowercaseStringOrEmpty(value: unknown): string {
   return normalizeOptionalLowercaseString(value) ?? "";
 }
 
+const FAST_MODE_DISABLED_TOKENS = ["off", "false", "no", "0", "disable", "disabled", "normal"];
+const FAST_MODE_ENABLED_TOKENS = ["on", "true", "1", "enable", "enabled", "fast"];
+
 /** Parses loose boolean/fast-mode flags from strings or booleans. */
 export function normalizeFastMode(raw?: string | boolean | null): boolean | undefined {
   if (typeof raw === "boolean") {
@@ -54,10 +57,10 @@ export function normalizeFastMode(raw?: string | boolean | null): boolean | unde
     return undefined;
   }
   const key = normalizeLowercaseStringOrEmpty(raw);
-  if (["off", "false", "no", "0", "disable", "disabled", "normal"].includes(key)) {
+  if (FAST_MODE_DISABLED_TOKENS.includes(key)) {
     return false;
   }
-  if (["on", "true", "yes", "1", "enable", "enabled", "fast"].includes(key)) {
+  if (FAST_MODE_ENABLED_TOKENS.includes(key)) {
     return true;
   }
   return undefined;
