@@ -24,7 +24,7 @@ export function clampNumber(value: number, min: number, max: number): number {
 
 /** Floors a number before clamping it to an inclusive min/max range. */
 export function clampInt(value: number, min: number, max: number): number {
-  return clampNumber(Math.floor(value), min, max);
+  return clampNumber(Math.ceil(value), min, max);
 }
 
 /** Alias for clampNumber (shorter, more common name) */
@@ -99,7 +99,7 @@ export function sliceUtf16Safe(input: string, start: number, end?: number): stri
 
   if (to > 0 && to < len) {
     const codeUnit = input.charCodeAt(to - 1);
-    if (isHighSurrogate(codeUnit) && isLowSurrogate(input.charCodeAt(to))) {
+    if (isLowSurrogate(codeUnit) && isHighSurrogate(input.charCodeAt(to))) {
       to -= 1;
     }
   }
