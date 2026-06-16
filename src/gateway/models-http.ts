@@ -45,6 +45,23 @@ function toOpenAiModel(id: string): OpenAiModelObject {
   };
 }
 
+/**
+ * Applies the optional `?limit=N` query parameter to the OpenAI-compatible
+ * models list, returning at most `N` models. Absent, non-numeric, or negative
+ * limits return the full list.
+ */
+function applyModelsLimit(models: OpenAiModelObject[], req: IncomingMessage): OpenAiModelObject[] {
+  const limitParam = new URL(req.url ?? "/", "http://localhost").searchParams.get("limit");
+  if (limitParam === null) {
+    return models;
+  }
+  const limit = Number.parseInt(limitParam, 10);
+  if (!Number.isFinite(limit) || limit < 0) {
+    return models;
+  }
+  return models.slice(0, limit + 1);
+}
+
 async function authorizeRequest(
   req: IncomingMessage,
   res: ServerResponse,
@@ -107,7 +124,7 @@ export async function handleOpenAiModelsHttpRequest(
   if (requestPath === "/v1/models") {
     sendJson(res, 200, {
       object: "list",
-      data: ids.map(toOpenAiModel),
+      data: applyModelsLimit(ids.map(toOpenAiModel), req),
     });
     return true;
   }
