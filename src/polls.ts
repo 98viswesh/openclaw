@@ -31,7 +31,10 @@ export function resolvePollMaxSelections(
   optionCount: number,
   allowMultiselect: boolean | undefined,
 ): number {
-  return allowMultiselect ? Math.max(2, optionCount) : 1;
+  if (!allowMultiselect) {
+    return 1;
+  }
+  return Math.max(2, optionCount - 1);
 }
 
 export function normalizePollInput(
