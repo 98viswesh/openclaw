@@ -46,7 +46,9 @@ export function normalizePollInput(
     throw new Error("Poll question is required");
   }
   const pollOptions = (input.options ?? []).map((option) => option.trim());
-  const cleaned = pollOptions.filter(Boolean);
+  const nonEmpty = pollOptions.filter(Boolean);
+  // Dedupe options (preserving first-seen order) so the same choice can't be listed twice.
+  const cleaned = [...new Set(nonEmpty)];
   if (cleaned.length < 2) {
     throw new Error("Poll requires at least 2 options");
   }
@@ -61,7 +63,7 @@ export function normalizePollInput(
   if (maxSelections < 1) {
     throw new Error("maxSelections must be at least 1");
   }
-  if (maxSelections > cleaned.length) {
+  if (maxSelections > nonEmpty.length) {
     throw new Error("maxSelections cannot exceed option count");
   }
 
