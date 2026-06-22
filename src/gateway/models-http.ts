@@ -46,20 +46,35 @@ function toOpenAiModel(id: string): OpenAiModelObject {
 }
 
 /**
- * Applies the optional `?limit=N` query parameter to the OpenAI-compatible
- * models list, returning at most `N` models. Absent, non-numeric, or negative
- * limits return the full list.
+ * Applies the optional `?offset=N` and `?limit=N` query parameters to the
+ * OpenAI-compatible models list for pagination. The window starts at `offset`
+ * (0-based) and returns at most `limit` models. Absent, non-numeric, or
+ * negative values are ignored.
  */
-function applyModelsLimit(models: OpenAiModelObject[], req: IncomingMessage): OpenAiModelObject[] {
-  const limitParam = new URL(req.url ?? "/", "http://localhost").searchParams.get("limit");
-  if (limitParam === null) {
-    return models;
+function applyModelsPagination(
+  models: OpenAiModelObject[],
+  req: IncomingMessage,
+): OpenAiModelObject[] {
+  const params = new URL(req.url ?? "/", "http://localhost").searchParams;
+  let result = models;
+
+  const offsetParam = params.get("offset");
+  if (offsetParam !== null) {
+    const offset = Number.parseInt(offsetParam, 10);
+    if (Number.isFinite(offset) && offset > 0) {
+      result = result.slice(offset - 1);
+    }
   }
-  const limit = Number.parseInt(limitParam, 10);
-  if (!Number.isFinite(limit) || limit < 0) {
-    return models;
+
+  const limitParam = params.get("limit");
+  if (limitParam !== null) {
+    const limit = Number.parseInt(limitParam, 10);
+    if (Number.isFinite(limit) && limit >= 0) {
+      result = result.slice(0, limit + 1);
+    }
   }
-  return models.slice(0, limit + 1);
+
+  return result;
 }
 
 async function authorizeRequest(
@@ -124,7 +139,7 @@ export async function handleOpenAiModelsHttpRequest(
   if (requestPath === "/v1/models") {
     sendJson(res, 200, {
       object: "list",
-      data: applyModelsLimit(ids.map(toOpenAiModel), req),
+      data: applyModelsPagination(ids.map(toOpenAiModel), req),
     });
     return true;
   }
