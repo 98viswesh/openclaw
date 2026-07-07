@@ -92,5 +92,7 @@ export function listGatewayAgentsBasic(cfg: OpenClawConfig): {
       name: meta?.name,
     };
   });
+  // Sort agents by display name (falling back to id) so the UI list is friendlier to scan.
+  agents.sort((a, b) => (a.name ?? a.id).localeCompare(b.name ?? b.id));
   return { defaultId, mainKey, scope, agents };
 }
